@@ -9,7 +9,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
-  /* PAINEL app 1.0.2 — casca instalável do PAINEL (Apps Script). Não guarda dados: só abre o Web App. */
+  /* PAINEL app 1.3.0 — casca instalável do PAINEL (Apps Script). Não guarda dados: só abre o Web App. */
   :root{--bg:#2E3338;--txt:#f8fafc;--mut:#c4c9ce;--verde:#1E8E54}
   *{box-sizing:border-box}
   [hidden]{display:none!important}
@@ -51,12 +51,12 @@
   <a class="bt" id="btNavegador2" target="_blank" rel="noopener">Abrir no navegador</a>
   <button class="bt s" id="btTentar">Tentar de novo</button>
 </div>
-<div class="ver" id="ver">PAINEL app 1.0.2</div>
+<div class="ver" id="ver">PAINEL app 1.3.0</div>
 
 <script>
 (function(){
   const WEBAPP='https://script.google.com/macros/s/AKfycbzL-GgAf0X_32VfcmdTAaYwHiGKkpwBKD0XOxkaPY-6N2LJTze3kyxfmz8tFzfKWxin/exec';
-  const ESPERA=15000;
+  const ESPERA=30000;
   const $=id=>document.getElementById(id);
   const mostrar=id=>{['abrindo','instalar','planoB'].forEach(t=>$(t).classList.toggle('on',t===id));};
   $('btNavegador1').href=WEBAPP;$('btNavegador2').href=WEBAPP;

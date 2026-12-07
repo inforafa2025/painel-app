@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2E3338">
+<title>PAINEL – Meus sistemas</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+  /* PAINEL app 1.0.2 — casca instalável do PAINEL (Apps Script). Não guarda dados: só abre o Web App. */
+  :root{--bg:#2E3338;--txt:#f8fafc;--mut:#c4c9ce;--verde:#1E8E54}
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+  #painel{position:fixed;inset:0;width:100%;height:100%;border:0;display:none;background:var(--bg)}
+  .tela{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;background:var(--bg)}
+  .tela.on{display:flex}
+  .ico{width:96px;height:96px;border-radius:26px;background:url(icon-192.png) center/cover;box-shadow:0 0 0 2px #1E8E54,0 0 22px rgba(30,142,84,.45);margin-bottom:18px}
+  h1{margin:0 0 8px;font-size:24px}
+  p{margin:0 0 6px;color:var(--mut);font-size:15px;line-height:1.45;max-width:360px}
+  .bt{display:block;width:100%;max-width:360px;min-height:54px;margin-top:12px;border:0;border-radius:16px;font:inherit;font-weight:800;font-size:16px;color:#fff;background:#1E8E54;cursor:pointer;text-decoration:none;line-height:54px}
+  .bt.s{background:#3a4047;border:1px solid #565d65;color:#eceee9}
+  .aviso{max-width:360px;margin-top:16px;padding:12px 14px;border-radius:14px;border:1px solid #f3a32f;background:rgba(243,163,47,.1);color:#ffd28a;font-size:14px;line-height:1.45;text-align:left}
+  .gira{width:26px;height:26px;border-radius:50%;border:3px solid #9fd4b6;border-top-color:transparent;animation:g 1s linear infinite;margin-top:22px}
+  @keyframes g{to{transform:rotate(360deg)}}
+  .ver{position:fixed;bottom:10px;left:0;right:0;text-align:center;color:#8a9097;font-size:11px}
+</style>
+</head>
+<body>
+<iframe id="painel" title="PAINEL – Meus sistemas"></iframe>
+
+<!-- Abrindo (app instalado) -->
+<div class="tela" id="abrindo"><div class="ico"></div><h1>PAINEL</h1><p>Abrindo…</p><div class="gira"></div></div>
+
+<!-- Página de instalação (aberta no navegador) -->
+<div class="tela" id="instalar">
+  <div class="ico"></div><h1>PAINEL – Meus sistemas</h1>
+  <p>Instale o PAINEL para abrir direto da tela do celular, em tela cheia.</p>
+  <button class="bt" id="btInstalar" hidden>Instalar app</button>
+  <div class="aviso" id="comoInstalar" hidden>Para instalar: toque nos <b>três pontinhos ⋮</b> do Chrome e depois em <b>Instalar app</b> (ou <b>Adicionar à tela inicial</b>).</div>
+  <div class="aviso" id="jaInstalado" hidden>✓ O PAINEL já está instalado. Abra pelo ícone <b>PAINEL</b> na tela do celular.</div>
+  <a class="bt s" id="btNavegador1" target="_blank" rel="noopener">Abrir no navegador</a>
+</div>
+
+<!-- Plano B -->
+<div class="tela" id="planoB">
+  <div class="ico"></div><h1>O PAINEL não abriu aqui</h1>
+  <div class="aviso"><b>Provável causa:</b> o Google pediu para escolher a conta ou entrar de novo. Abra no navegador, entre com <b>rafa.eletricos@gmail.com</b> e volte ao app.</div>
+  <a class="bt" id="btNavegador2" target="_blank" rel="noopener">Abrir no navegador</a>
+  <button class="bt s" id="btTentar">Tentar de novo</button>
+</div>
+<div class="ver" id="ver">PAINEL app 1.0.2</div>
+
+<script>
+(function(){
+  const WEBAPP='https://script.google.com/macros/s/AKfycbzL-GgAf0X_32VfcmdTAaYwHiGKkpwBKD0XOxkaPY-6N2LJTze3kyxfmz8tFzfKWxin/exec';
+  const ESPERA=15000;
+  const $=id=>document.getElementById(id);
+  const mostrar=id=>{['abrindo','instalar','planoB'].forEach(t=>$(t).classList.toggle('on',t===id));};
+  $('btNavegador1').href=WEBAPP;$('btNavegador2').href=WEBAPP;
+  const instalado=window.matchMedia('(display-mode: standalone)').matches||window.matchMedia('(display-mode: fullscreen)').matches||window.navigator.standalone===true||new URLSearchParams(location.search).has('app');
+  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+  // ---- No navegador: página de instalação ----
+  if(!instalado){
+    mostrar('instalar');
+    let pedido=null;
+    window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();pedido=e;$('btInstalar').hidden=false;$('comoInstalar').hidden=true;});
+    window.addEventListener('appinstalled',()=>{$('btInstalar').hidden=true;$('comoInstalar').hidden=true;$('jaInstalado').hidden=false;});
+    setTimeout(()=>{if(!pedido)$('comoInstalar').hidden=false;},2500);
+    $('btInstalar').onclick=async()=>{if(!pedido)return;pedido.prompt();try{await pedido.userChoice;}catch(e){}pedido=null;$('btInstalar').hidden=true;};
+    return;
+  }
+
+  // ---- App instalado: abre o PAINEL em tela cheia ----
+  $('ver').style.display='none';
+  let pronto=false,timer=null;
+  const frame=$('painel');
+  function abrir(){
+    pronto=false;mostrar('abrindo');frame.style.display='block';
+    frame.src=WEBAPP+(WEBAPP.indexOf('?')<0?'?':'&')+'app=1&t='+Date.now();
+    clearTimeout(timer);timer=setTimeout(()=>{if(!pronto)mostrar('planoB');},ESPERA);
+  }
+  window.addEventListener('message',e=>{
+    const d=e.data;
+    if(!d)return;
+    if(d.painel==='pronto'){pronto=true;clearTimeout(timer);['abrindo','planoB'].forEach(t=>$(t).classList.remove('on'));}
+    if(d.painel==='recarregar'){abrir();}
+  });
+  $('btTentar').onclick=abrir;
+  abrir();
+})();
+</script>
+</body>
+</html>
